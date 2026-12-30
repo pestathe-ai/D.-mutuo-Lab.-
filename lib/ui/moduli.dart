@@ -354,7 +354,7 @@ class _ModuloIrsState extends State<ModuloIrs> {
 
   @override
   Widget build(BuildContext context) => _Modulo('IRS di oggi', _f, [
-        const Text('Copia i valori dal Sole 24 Ore. Servono come punto fermo: poi l\'app segue i movimenti da sola.'),
+        const Text('Copia i valori dal Sole 24 Ore. Serve solo se la lettura automatica non funziona.'),
         const SizedBox(height: 12),
         OutlinedButton.icon(
             onPressed: () => apriSole(context),
@@ -369,7 +369,7 @@ class _ModuloIrsState extends State<ModuloIrs> {
         await widget.archivio.salva(widget.archivio.stato.copia(
             irs: LetturaIrs(
           data: DateTime(_data.year, _data.month, _data.day),
-          fonte: 'inserita da te',
+          fonte: fonteManuale,
           valori: {for (final e in _c.entries) e.key: leggiTasso(e.value.text)!},
         )));
         nav.pop();
@@ -516,7 +516,7 @@ class PaginaImpostazioni extends StatelessWidget {
             interruttore('avvisoPolizza', 'Polizza casa',
                 'Dal mese prima della scadenza', i.avvisoPolizza),
             interruttore('avvisoIrs', 'IRS da aggiornare',
-                'Se l\'ultima lettura ha più di 30 giorni', i.avvisoIrs),
+                'Se manca una lettura da più di 10 giorni', i.avvisoIrs),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerLeft,
@@ -534,6 +534,9 @@ class PaginaImpostazioni extends StatelessWidget {
                   child: const Text('Manda una notifica di prova')),
             ),
             const Nota('Il controllo parte una volta al giorno. Android può ritardarlo di qualche ora per risparmiare batteria.'),
+            const Sezione('Tassi'),
+            interruttore('irsAutomatico', 'Leggi l\'IRS da solo',
+                'Una volta al giorno da CasaNinja, che lo riprende dal Sole 24 Ore', i.irsAutomatico),
             const Sezione('Calcolo'),
             _Cursore('Avvisami da un risparmio di', i.risparmioMinimo, 500, 15000, 29,
                 euro, (v) => cambia('risparmioMinimo', v)),

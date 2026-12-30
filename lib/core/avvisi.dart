@@ -51,9 +51,9 @@ List<Avviso> avvisiDaMandare(Stato s, DateTime oggi, Set<String> giaMandati) {
 
   if (s.imp.avvisoIrs) {
     final eta = o.difference(s.irs.data).inDays;
-    if (eta >= 30) {
+    if (eta >= 10) {
       tutti.add(Avviso(3, 'irs-${giorno(s.irs.data)}-${eta ~/ 30}',
-          'Aggiorna l\'IRS', 'L\'ultima lettura è del ${data(s.irs.data)}. Bastano pochi secondi.'));
+          'Aggiorna l\'IRS', 'L\'ultima lettura è del ${data(s.irs.data)}. Inseriscilo a mano: la lettura automatica non arriva.'));
     }
   }
 

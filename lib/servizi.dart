@@ -11,10 +11,11 @@ import 'package:workmanager/workmanager.dart';
 
 import 'core/avvisi.dart';
 import 'core/bce.dart';
+import 'core/irs_web.dart';
 import 'core/modelli.dart';
 
 const _kStato = 'stato', _kMandati = 'avvisi_mandati';
-const kErroreBce = 'errore_bce';
+const kErroriTassi = 'errori_tassi';
 const compito = 'controllo-giornaliero';
 
 class Archivio extends ChangeNotifier {
@@ -48,24 +49,58 @@ class Archivio extends ChangeNotifier {
     await _p.setString(_kStato, jsonEncode(s.toJson()));
   }
 
-  /// Scarica la curva BCE se quella salvata non è di oggi.
+  /// Aggiorna IRS e curva BCE se l'ultimo tentativo non è recente.
   Future<void> aggiornaTassi({bool forza = false}) async {
     if (aggiornando) return;
     final u = _s.bceAggiornata;
     if (!forza && u != null && DateTime.now().difference(u).inHours < 12) return;
     aggiornando = true;
-    erroreRete = false;
     notifyListeners();
+    final t = await _scaricaTassi(_s.imp.irsAutomatico);
+    erroreRete = t.errori.isNotEmpty;
+    aggiornando = false;
+    if (t.errori.isNotEmpty) await _p.setString(kErroriTassi, t.errori.join(' | '));
+    await salva(t.applica(_s));
+  }
+}
+
+class _Tassi {
+  _Tassi(this.irs, this.bce, this.errori);
+  final LetturaIrs? irs;
+  final CurvaBce? bce;
+  final List<String> errori;
+
+  Stato applica(Stato s) {
+    var irsNuovo = s.irs;
+    if (irs != null) {
+      try {
+        irsNuovo = scegliIrs(s.irs, irs!);
+      } on FormatException catch (e) {
+        errori.add(e.message);
+      }
+    }
+    return s.copia(
+        irs: irsNuovo,
+        bce: bce,
+        bceAggiornata: bce == null ? null : DateTime.now());
+  }
+}
+
+/// Le due fonti sono indipendenti: se una cade, l'altra vale lo stesso.
+Future<_Tassi> _scaricaTassi(bool conIrs) async {
+  final errori = <String>[];
+  Future<T?> prova<T>(Future<T> Function() f) async {
     try {
-      final c = await scaricaBce();
-      await salva(_s.copia(bce: c, bceAggiornata: DateTime.now()));
-    } catch (_) {
-      erroreRete = true;
-    } finally {
-      aggiornando = false;
-      notifyListeners();
+      return await f();
+    } catch (e) {
+      errori.add('$e');
+      return null;
     }
   }
+
+  final irs = conIrs ? prova(scaricaIrs) : Future<LetturaIrs?>.value();
+  final bce = prova(scaricaBce);
+  return _Tassi(await irs, await bce, errori);
 }
 
 final _notifiche = FlutterLocalNotificationsPlugin();
@@ -112,16 +147,15 @@ Future<void> controlla() async {
   await p.reload();
   var s = Archivio.leggi(p);
   if (s.mutuo == null) return;
-  try {
-    final c = await scaricaBce();
-    // Rilegge: l'utente può aver modificato i dati durante lo scaricamento.
-    await p.reload();
-    s = Archivio.leggi(p).copia(bce: c, bceAggiornata: DateTime.now());
-    await p.setString(_kStato, jsonEncode(s.toJson()));
-    await p.remove(kErroreBce);
-  } catch (e) {
-    // Senza rete si usano gli ultimi tassi salvati; il motivo resta annotato.
-    await p.setString(kErroreBce, '${DateTime.now().toIso8601String()} $e');
+  final t = await _scaricaTassi(s.imp.irsAutomatico);
+  // Rilegge: l'utente può aver modificato i dati durante lo scaricamento.
+  await p.reload();
+  s = t.applica(Archivio.leggi(p));
+  await p.setString(_kStato, jsonEncode(s.toJson()));
+  if (t.errori.isEmpty) {
+    await p.remove(kErroriTassi);
+  } else {
+    await p.setString(kErroriTassi, t.errori.join(' | '));
   }
   final mandati = p.getStringList(_kMandati) ?? [];
   final nuovi = avvisiDaMandare(s, DateTime.now(), mandati.toSet());

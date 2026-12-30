@@ -50,13 +50,14 @@ void main() {
     debugPrint('SHOT:notifiche');
     await t.pump(const Duration(seconds: 5));
     await p.reload();
-    debugPrint('BACKGROUND: ${p.getString(kErroreBce)}');
+    debugPrint('BACKGROUND: ${p.getString(kErroriTassi)} IRS ${Archivio.leggi(p).irs.toJson()}');
     try {
       final c = await scaricaBce();
       debugPrint('PRIMOPIANO: ok ${c.date.length}');
     } catch (e) {
       debugPrint('PRIMOPIANO: $e');
     }
+    expect(Archivio.leggi(p).irs.fonte, 'CasaNinja', reason: 'IRS letto in background');
     expect(Archivio.leggi(p).bce.vuota, isFalse, reason: 'dati BCE scaricati in background');
   });
 }

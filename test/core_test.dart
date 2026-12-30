@@ -4,6 +4,7 @@ import 'package:d_mutuo_lab/core/avvisi.dart';
 import 'package:d_mutuo_lab/core/bce.dart';
 import 'package:d_mutuo_lab/core/calcoli.dart';
 import 'package:d_mutuo_lab/core/formati.dart';
+import 'package:d_mutuo_lab/core/irs_web.dart';
 import 'package:d_mutuo_lab/core/modelli.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -102,6 +103,24 @@ void main() {
     expect(() => leggiCsvBce('errore'), throwsFormatException);
     expect(interpola(LetturaIrs.iniziale.valori, 5), 3.41);
     expect(interpola(LetturaIrs.iniziale.valori, 12.5), closeTo(3.455, 0.0001));
+  });
+
+  test('pagina IRS', () {
+    String pagina(String v20, [String d = '29 dicembre 2026']) => '''
+<script>IRS 20 Anni 9,999%</script><p>Aggiornato al <b>$d</b></p>
+<a><span>IRS 10 Anni</span><span>3,370<!-- -->%</span></a><a>IRS 15 Anni <b>3,450%</b></a>
+<a>IRS 20 Anni <b>$v20%</b></a><a>IRS 25 Anni 3,400 %</a><a>IRS 30 Anni 3,340%</a>''';
+    final l = leggiPaginaIrs(pagina('3,450'), oggi);
+    expect(l.data, DateTime(2026, 12, 29));
+    expect(l.valori, {10: 3.37, 15: 3.45, 20: 3.45, 25: 3.40, 30: 3.34});
+    expect(() => leggiPaginaIrs(pagina(''), oggi), throwsFormatException);
+    expect(() => leggiPaginaIrs(pagina('34,5'), oggi), throwsFormatException);
+    expect(() => leggiPaginaIrs(pagina('3,45', '29 dicembre 2027'), oggi), throwsFormatException);
+    expect(scegliIrs(LetturaIrs.iniziale, l).valori[20], 3.45);
+    final mia = LetturaIrs(data: l.data, valori: const {20: 3.6}, fonte: fonteManuale);
+    expect(scegliIrs(mia, l), mia);
+    expect(scegliIrs(LetturaIrs(data: DateTime(2026, 12, 30), valori: l.valori), l).data.day, 30);
+    expect(() => scegliIrs(l, leggiPaginaIrs(pagina('5,45'), oggi)), throwsFormatException);
   });
 
   test('avvisi senza ripetizioni', () {

@@ -55,12 +55,12 @@ class PaginaTassi extends StatelessWidget {
                 ? 'Ultima lettura vera: ${data(s.irs.data)}${s.irs.fonte.isEmpty ? '' : ' (${s.irs.fonte})'}. Da allora seguo la curva ufficiale BCE, aggiornata al ${data(DateTime.parse(i.dataBce!))}.'
                 : 'Lettura del ${data(s.irs.data)}${s.irs.fonte.isEmpty ? '' : ' (${s.irs.fonte})'}.'),
             if (archivio.erroreRete)
-              const Nota('Non riesco a scaricare i dati BCE. Trascina in basso per riprovare.',
+              const Nota('Non tutti i tassi sono aggiornati: uso gli ultimi salvati. Trascina in basso per riprovare.',
                   icona: Icons.wifi_off),
             const SizedBox(height: 16),
-            FilledButton(
+            OutlinedButton(
                 onPressed: () => apri(context, ModuloIrs(archivio: archivio)),
-                child: const Text('Inserisci l\'IRS di oggi')),
+                child: const Text('Inserisci l\'IRS a mano')),
             const SizedBox(height: 8),
             OutlinedButton.icon(
                 onPressed: () => apriSole(context),

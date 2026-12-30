@@ -14,9 +14,9 @@ Tiene d'occhio il tuo mutuo e ti avvisa quando conviene rinegoziare o fare la su
 IRS sulla durata residua + spread medio, corretto per debito/valore, classe energetica e uso della casa.
 Le correzioni sono ipotesi modificabili nelle impostazioni, non dati di una banca. Un preventivo vero le sostituisce.
 
-L'IRS si legge a mano (per esempio sul Sole 24 Ore, che vieta l'estrazione automatica). Fra una lettura e l'altra
-l'app segue i movimenti della curva dei rendimenti AAA pubblicata dalla BCE. È un'approssimazione: titoli di Stato
-e swap di solito si muovono insieme, ma non sempre della stessa misura.
+L'IRS si legge una volta al giorno da CasaNinja, che lo riprende dal Sole 24 Ore. Il Sole vieta la lettura automatica
+del proprio sito, quindi l'app non lo interroga. Se la lettura manca, si segue la curva dei rendimenti AAA della BCE
+a partire dall'ultimo IRS noto (approssimazione), e dopo 10 giorni arriva un avviso per inserirlo a mano.
 
 ## Limiti
 - È una stima, non un'offerta né una consulenza finanziaria.
@@ -25,6 +25,6 @@ e swap di solito si muovono insieme, ma non sempre della stessa misura.
 - Android può ritardare il controllo giornaliero.
 
 ## Privacy
-I dati restano sul telefono, senza account. L'app si collega solo al portale dati della BCE e non gli invia dati del mutuo.
+I dati restano sul telefono, senza account. L'app si collega solo alla BCE e a CasaNinja, senza inviare dati del mutuo.
 
 Dati: Source: ECB Data Portal. Carattere: Sora (SIL Open Font License 1.1).

@@ -52,6 +52,7 @@ jobs:
             exit 1
           fi
           echo "::notice title=bce::$(grep -m1 '^BCE ' x.log)"
+          echo "::notice title=irs::$(grep -m1 '^IRS ' x.log)"
 
       - name: Build APK
         run: |

@@ -129,6 +129,8 @@ class Immobile {
       );
 }
 
+const fonteManuale = 'inserita da te';
+
 /// IRS letti dall'utente (o precaricati), per durata in anni.
 class LetturaIrs {
   const LetturaIrs({required this.data, required this.valori, this.fonte = ''});
@@ -244,6 +246,7 @@ class Impostazioni {
     this.giorniPrimaRata = 3,
     this.avvisoIrs = true,
     this.avvisoPolizza = true,
+    this.irsAutomatico = true,
     this.offertaTan,
     this.aspetto = Aspetto.automatico,
   });
@@ -259,6 +262,7 @@ class Impostazioni {
   final int giorniPrimaRata;
   final bool avvisoIrs;
   final bool avvisoPolizza;
+  final bool irsAutomatico;
 
   /// Preventivo vero di una banca: se c'è, vale più della stima.
   final double? offertaTan;
@@ -276,6 +280,7 @@ class Impostazioni {
         'giorniPrimaRata': giorniPrimaRata,
         'avvisoIrs': avvisoIrs,
         'avvisoPolizza': avvisoPolizza,
+        'irsAutomatico': irsAutomatico,
         'offertaTan': offertaTan,
         'aspetto': aspetto.name,
       };
@@ -292,6 +297,7 @@ class Impostazioni {
         giorniPrimaRata: _i(j['giorniPrimaRata'], 3),
         avvisoIrs: j['avvisoIrs'] != false,
         avvisoPolizza: j['avvisoPolizza'] != false,
+        irsAutomatico: j['irsAutomatico'] != false,
         offertaTan: j['offertaTan'] == null ? null : _d(j['offertaTan']),
         aspetto: _e(Aspetto.values, j['aspetto'], Aspetto.automatico),
       );
