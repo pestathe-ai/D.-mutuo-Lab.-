@@ -1,0 +1,12 @@
+.dart_tool/
+.idea/
+*.iml
+.metadata
+build/
+/android/
+/ios/
+!tool/android/
+test/foto/
+test/**/failures/
+.flutter-plugins*
+*.jks
