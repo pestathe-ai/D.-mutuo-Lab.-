@@ -2,7 +2,11 @@
 
 Tiene d'occhio il tuo mutuo e ti avvisa quando conviene rinegoziare o fare la surroga. Un'app Dom Studio per Android.
 
-## Cosa fa (v0.1)
+## Novità v0.2
+- **Analisi e proiezioni**: tasso massimo da accettare, solidità dell'occasione, costo dell'attesa, scenari a 1, 2 e 3 anni.
+- Soglie di avviso **al mese**, separate per surroga e rinegoziazione.
+
+## Cosa fa
 - **Oggi**: verdetto (tieni, rinegozia, surroga), risparmio stimato, IRS a cui conviene muoversi.
 - **Mutuo**: debito, piano di ammortamento, simulazione dei versamenti extra.
 - **Casa**: valore, rapporto fra debito e valore, classe energetica, uso; registro delle spese con esportazione CSV.
@@ -17,6 +21,10 @@ Le correzioni sono ipotesi modificabili nelle impostazioni, non dati di una banc
 L'IRS si legge una volta al giorno da CasaNinja, che lo riprende dal Sole 24 Ore. Il Sole vieta la lettura automatica
 del proprio sito, quindi l'app non lo interroga. Se la lettura manca, si segue la curva dei rendimenti AAA della BCE
 a partire dall'ultimo IRS noto (approssimazione), e dopo 10 giorni arriva un avviso per inserirlo a mano.
+
+## Come nascono le proiezioni
+Non sono previsioni. "Come si aspetta il mercato" è il tasso a termine implicito nella curva BCE; la fascia fra tassi più
+bassi e più alti è una deviazione standard dei movimenti dell'ultimo anno (circa 2 casi su 3). Spread e casa restano come oggi.
 
 ## Limiti
 - È una stima, non un'offerta né una consulenza finanziaria.

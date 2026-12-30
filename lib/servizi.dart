@@ -53,7 +53,8 @@ class Archivio extends ChangeNotifier {
   Future<void> aggiornaTassi({bool forza = false}) async {
     if (aggiornando) return;
     final u = _s.bceAggiornata;
-    if (!forza && u != null && DateTime.now().difference(u).inHours < 12) return;
+    final completa = !_s.bce.vuota && _s.bce.serie[_s.bce.date.last]![1] != null;
+    if (!forza && completa && u != null && DateTime.now().difference(u).inHours < 12) return;
     aggiornando = true;
     notifyListeners();
     final t = await _scaricaTassi(_s.imp.irsAutomatico);

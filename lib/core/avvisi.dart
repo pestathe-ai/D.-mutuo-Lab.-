@@ -29,7 +29,7 @@ List<Avviso> avvisiDaMandare(Stato s, DateTime oggi, Set<String> giaMandati) {
       'occasione-${v.esito.name}-$mese',
       surroga ? 'Può convenire la surroga' : 'Prova a rinegoziare',
       'Con un tasso intorno al ${perc(c.tan)} risparmieresti circa '
-          '${euro(c.alMese)} al mese, ${euro(c.netto)} in tutto.',
+          '${euro(c.netto / v.sit.mesi)} netti al mese, ${euro(c.netto)} in tutto.',
     ));
   }
 

@@ -103,14 +103,20 @@ class PaginaTassi extends StatelessWidget {
     );
   }
 
-  static List<(String, double)> _storia(Stato s, double anni) {
+  static List<(String, double)> _storia(Stato s, double durata) =>
+      storiaIrs(s, durata);
+}
+
+/// IRS dell'ultimo anno, ricostruito dalla curva BCE sull'ultima lettura.
+List<(String, double)> storiaIrs(Stato s, double durata) {
+    // Gli IRS partono da 10 anni: sotto, la curva seguirebbe un'altra durata.
+    final anni = max(durata, 10.0);
     final base = s.bce.al(s.irs.data);
     if (base == null) return const [];
     final scarto = interpola(s.irs.valori, anni) - interpola(base, anni);
     return [
       for (final d in s.bce.date) (d, interpola(s.bce.serie[d]!, anni) + scarto)
     ];
-  }
 }
 
 class _Grafico extends CustomPainter {

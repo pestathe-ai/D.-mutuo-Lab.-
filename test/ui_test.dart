@@ -18,7 +18,7 @@ CurvaBce curva() {
     final d = DateTime(2027, 1, 11 - i);
     if (d.weekday > 5) continue;
     final v = 3.1 + 0.25 * sin(i / 28) + 0.05 * sin(i / 3);
-    m[giorno(d)] = {10: v - .1, 15: v, 20: v, 25: v - .04, 30: v - .1};
+    m[giorno(d)] = {1: v - .6, 2: v - .55, 3: v - .5, 5: v - .35, 10: v - .1, 15: v, 20: v, 25: v - .04, 30: v - .1};
   }
   return CurvaBce(m);
 }
@@ -131,6 +131,35 @@ void main() {
     await t.tap(find.byTooltip('Elimina'));
     await t.pumpAndSettle();
     expect(find.text('Caldaia'), findsNothing);
+  });
+
+  for (final (nome, tan, valore, scuro) in [
+    ('conviene', 4.6, 210000.0, false),
+    ('attendi', 3.7, 210000.0, true),
+    ('lontano', 1.6, 210000.0, false),
+    ('rinegozia', 4.8, 140000.0, false),
+  ]) {
+    testWidgets('analisi: $nome', (t) async {
+      await schermo(t, 'x', esempio(tan, valore: valore), 0, alto: 1750, scuro: scuro);
+      await t.tap(find.text('Analisi e proiezioni'));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      if (foto) {
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/analisi_$nome.png'));
+      }
+      await t.tap(find.text('3 anni'));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    });
+  }
+  testWidgets('analisi con testo grande', (t) async {
+    await schermo(t, 'x', esempio(4.6), 0, alto: 2400, largo: 340, testo: 1.5);
+    await t.tap(find.text('Analisi e proiezioni'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    if (foto) {
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/analisi_grande.png'));
+    }
   });
 
   testWidgets('impostazioni e passi si aprono', (t) async {

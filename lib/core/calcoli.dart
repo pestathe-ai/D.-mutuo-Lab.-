@@ -212,6 +212,8 @@ class Verdetto {
     required this.ltvOggi,
     this.irsSoglia,
     this.irsAttuale,
+    this.fattibile = true,
+    this.tanMassimo,
   });
   final Esito esito;
   final Situazione sit;
@@ -221,6 +223,19 @@ class Verdetto {
   final List<String> motivi;
   final double? ltvOggi;
 
+  /// Falso se per importo o valore della casa la surroga è difficile.
+  final bool fattibile;
+
+  /// Fino a questo TAN un preventivo di surroga vale la pena.
+  final double? tanMassimo;
+
+  /// Punti che la banca può chiedere in più prima che non convenga.
+  double? get margine => tanMassimo == null ? null : tanMassimo! - tasso.tan;
+  /// Quale strada confrontare: la surroga, o la rinegoziazione se è l'unica.
+  bool get viaRinegozia => esito == Esito.rinegozia || !fattibile;
+  Confronto get scelto => viaRinegozia ? rinegozia : surroga;
+  bool get solido => (margine ?? -1) >= 0.25;
+
   /// IRS (sulla durata residua) sotto cui il risparmio supera la soglia.
   final double? irsSoglia;
   final double? irsAttuale;
@@ -229,6 +244,38 @@ class Verdetto {
 /// Sotto queste misure molte banche non fanno surroghe.
 const minimoSurroga = 50000.0;
 const ltvMassimo = 80.0;
+
+Esito _esito(
+    Stato s, Situazione sit, Confronto sur, Confronto rin, bool fattibile) {
+  if (fattibile && sur.netto / sit.mesi >= s.imp.minimoSurrogaMese) {
+    return Esito.surroga;
+  }
+  return rin.netto / sit.mesi >= s.imp.minimoRinegoziaMese
+      ? Esito.rinegozia
+      : Esito.attendi;
+}
+
+/// IRS sulla durata residua sotto cui conviene surrogare o rinegoziare.
+double? irsPerMuoversi(Stato s, Situazione sit) {
+  final m = s.mutuo!;
+  final l = ltv(s, sit.debito);
+  final fattibile = sit.debito >= minimoSurroga && !(l != null && l > ltvMassimo);
+  bool conviene(double sp) {
+    final t = tassoOttenibile(s, sit, spostamento: sp, ignoraOfferta: true).tan;
+    return _esito(s, sit, confronta(m, sit, t, s.imp.costiSurroga),
+            confronta(m, sit, t + s.imp.margineRinegozia, 0), fattibile) !=
+        Esito.attendi;
+  }
+
+  final base = interpola(irsOggi(s.irs, s.bce).valori, sit.anni);
+  var basso = -base, alto = 15.0;
+  if (!conviene(basso) || conviene(alto)) return null;
+  for (var i = 0; i < 40; i++) {
+    final x = (basso + alto) / 2;
+    conviene(x) ? basso = x : alto = x;
+  }
+  return base + basso;
+}
 
 Verdetto? valuta(Stato s, DateTime oggi) {
   final m = s.mutuo;
@@ -257,31 +304,21 @@ Verdetto? valuta(Stato s, DateTime oggi) {
     motivi.add('Il confronto è fra il tuo variabile di oggi e un fisso: se l\'Euribor scende, il risparmio cala.');
   }
 
-  final soglia = s.imp.risparmioMinimo;
   final fattibile = !troppoPiccolo && !ltvAlto;
-  final Esito esito;
-  if (sur.netto >= soglia && fattibile) {
-    esito = Esito.surroga;
-  } else if (rin.netto > 0 && (rin.netto >= soglia || sur.netto >= soglia)) {
-    esito = Esito.rinegozia;
-  } else {
-    esito = Esito.attendi;
-  }
+  final esito = _esito(s, sit, sur, rin, fattibile);
 
-  // Di quanto deve muoversi l'IRS perché il risparmio arrivi alla soglia.
-  double nettoCon(double sp) => confronta(
-          m, sit, tassoOttenibile(s, sit, spostamento: sp, ignoraOfferta: true).tan,
-          s.imp.costiSurroga)
-      .netto;
-  final irsBase = interpola(irsOggi(s.irs, s.bce).valori, sit.anni);
-  double? irsSoglia;
-  var basso = -irsBase, alto = 15.0;
-  if (nettoCon(basso) >= soglia && nettoCon(alto) < soglia) {
+  // Il tasso più alto a cui un preventivo raggiunge ancora la soglia.
+  double? massimo;
+  bool basta(double t) =>
+      confronta(m, sit, t, s.imp.costiSurroga).netto / sit.mesi >=
+      s.imp.minimoSurrogaMese;
+  if (basta(0)) {
+    var lo = 0.0, hi = max(m.tan, 0.01);
     for (var i = 0; i < 40; i++) {
-      final x = (basso + alto) / 2;
-      nettoCon(x) >= soglia ? basso = x : alto = x;
+      final x = (lo + hi) / 2;
+      basta(x) ? lo = x : hi = x;
     }
-    irsSoglia = irsBase + basso;
+    massimo = lo;
   }
 
   return Verdetto(
@@ -292,8 +329,10 @@ Verdetto? valuta(Stato s, DateTime oggi) {
     rinegozia: rin,
     motivi: motivi,
     ltvOggi: l,
-    irsSoglia: irsSoglia,
-    irsAttuale: irsBase,
+    irsSoglia: irsPerMuoversi(s, sit),
+    irsAttuale: interpola(irsOggi(s.irs, s.bce).valori, sit.anni),
+    fattibile: fattibile,
+    tanMassimo: massimo,
   );
 }
 

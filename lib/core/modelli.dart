@@ -14,6 +14,9 @@ enum TipoCasa { appartamento, villetta, villa, altro }
 const classiEnergetiche = ['A4', 'A3', 'A2', 'A1', 'B', 'C', 'D', 'E', 'F', 'G'];
 const durateIrs = [10, 15, 20, 25, 30];
 
+/// La curva BCE comprende anche le durate brevi, per i tassi a termine.
+const durateBce = [1, 2, 3, 5, ...durateIrs];
+
 double _d(Object? v, [double def = 0]) => v is num ? v.toDouble() : def;
 int _i(Object? v, [int def = 0]) => v is num ? v.toInt() : def;
 T _e<T extends Enum>(List<T> valori, Object? nome, T def) =>
@@ -239,7 +242,8 @@ class Impostazioni {
     this.scontoGreen = 0.15,
     this.extraSecondaCasa = 0.20,
     this.margineRinegozia = 0.25,
-    this.risparmioMinimo = 3000,
+    this.minimoSurrogaMese = 30,
+    this.minimoRinegoziaMese = 15,
     this.costiSurroga = 0,
     this.avvisoOccasione = true,
     this.avvisoRata = true,
@@ -255,7 +259,10 @@ class Impostazioni {
   final double scontoGreen;
   final double extraSecondaCasa;
   final double margineRinegozia;
-  final double risparmioMinimo;
+
+  /// Risparmio netto al mese da cui vale la pena muoversi.
+  final double minimoSurrogaMese;
+  final double minimoRinegoziaMese;
   final double costiSurroga;
   final bool avvisoOccasione;
   final bool avvisoRata;
@@ -273,7 +280,8 @@ class Impostazioni {
         'scontoGreen': scontoGreen,
         'extraSecondaCasa': extraSecondaCasa,
         'margineRinegozia': margineRinegozia,
-        'risparmioMinimo': risparmioMinimo,
+        'minimoSurrogaMese': minimoSurrogaMese,
+        'minimoRinegoziaMese': minimoRinegoziaMese,
         'costiSurroga': costiSurroga,
         'avvisoOccasione': avvisoOccasione,
         'avvisoRata': avvisoRata,
@@ -290,7 +298,8 @@ class Impostazioni {
         scontoGreen: _d(j['scontoGreen'], 0.15),
         extraSecondaCasa: _d(j['extraSecondaCasa'], 0.20),
         margineRinegozia: _d(j['margineRinegozia'], 0.25),
-        risparmioMinimo: _d(j['risparmioMinimo'], 3000),
+        minimoSurrogaMese: _d(j['minimoSurrogaMese'], 30),
+        minimoRinegoziaMese: _d(j['minimoRinegoziaMese'], 15),
         costiSurroga: _d(j['costiSurroga']),
         avvisoOccasione: j['avvisoOccasione'] != false,
         avvisoRata: j['avvisoRata'] != false,

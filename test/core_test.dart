@@ -6,6 +6,7 @@ import 'package:d_mutuo_lab/core/calcoli.dart';
 import 'package:d_mutuo_lab/core/formati.dart';
 import 'package:d_mutuo_lab/core/irs_web.dart';
 import 'package:d_mutuo_lab/core/modelli.dart';
+import 'package:d_mutuo_lab/core/proiezioni.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final oggi = DateTime(2026, 12, 30);
@@ -56,7 +57,58 @@ void main() {
     final giu = v.irsSoglia! - 0.01;
     final s = stato(mutuo(tan: 3.6)).copia(
         irs: LetturaIrs(data: oggi, valori: {for (final d in durateIrs) d: giu}));
-    expect(valuta(s, oggi)!.esito, Esito.surroga);
+    expect(valuta(s, oggi)!.esito, isNot(Esito.attendi));
+    expect(v.margine, lessThan(0));
+  });
+
+  test('tasso massimo da accettare', () {
+    final v = valuta(stato(mutuo()), oggi)!;
+    double alMese(double t) =>
+        confronta(mutuo(), v.sit, t, 0).netto / v.sit.mesi;
+    expect(alMese(v.tanMassimo!), closeTo(30, 0.01));
+    expect(v.solido, v.margine! >= 0.25);
+  });
+
+  test('proiezioni', () {
+    CurvaBce curva(double Function(int) f, [double passo = 0]) => CurvaBce({
+          for (var g = 0; g < 100; g++)
+            giorno(DateTime(2026, 9, 1 + g)): {
+              for (final a in durateBce) a: f(a) + (g.isEven ? passo : 0)
+            }
+        });
+    // Curva piatta: nessun movimento atteso. Inclinata: attesi in salita.
+    expect(attesaMercato(curva((_) => 3), 18, 2), closeTo(0, 1e-9));
+    // s(t)=2+0.05t, 10 anni fra 1: (2.55*11-2.05)/10-2.5
+    final att = attesaMercato(curva((a) => 2 + a * 0.05), 10, 1)!;
+    expect(att, closeTo((2.55 * 11 - 2.05) / 10 - 2.5, 1e-9));
+    // Salti alternati di 0,05: oscillazione annua circa 0,05*sqrt(252).
+    expect(oscillazioneAnnua(curva((_) => 3, 0.05), 15), closeTo(0.794, 0.01));
+    expect(oscillazioneAnnua(const CurvaBce({}), 15), isNull);
+    expect(codaNormale(0), closeTo(0.5, 1e-6));
+    expect(codaNormale(1.96), closeTo(0.025, 1e-4));
+
+    final c = curva((a) => 2.5 + a * 0.03, 0.05);
+    final p = proietta(stato(mutuo()).copia(bce: c), oggi, 1)!;
+    expect(p.scenari.length, 4);
+    expect(p.scenari.first.totale, greaterThan(p.scenari.last.totale));
+    expect(p.costoAttesa, greaterThan(0));
+    expect(p.caloCheRipaga, greaterThan(0));
+    expect(p.probabilita, isNull);
+    // Senza storia BCE resta solo lo scenario a tassi fermi.
+    expect(proietta(stato(mutuo()), oggi, 1)!.scenari.length, 1);
+
+    // Se la via è rinegoziare, gli scenari usano quel tasso e non la surroga.
+    final r = stato(mutuo(), casa: const Immobile(valore: 130000)).copia(bce: c);
+    final pr = proietta(r, oggi, 1)!, vr = valuta(r, oggi)!;
+    expect(vr.esito, Esito.rinegozia);
+    expect(pr.costoAttesa, greaterThan(0));
+    expect(pr.scenari[2].totale, lessThan(vr.rinegozia.netto));
+
+    int prob(double tan, int anni) =>
+        proietta(stato(mutuo(tan: tan)).copia(bce: c), oggi, anni)!.probabilita!;
+    expect(prob(3.6, 1), greaterThan(prob(2.5, 1)));
+    expect(prob(1.0, 1), lessThanOrEqualTo(5));
+    expect(proietta(stato(mutuo(mesi: 20)), oggi, 1), isNull);
   });
 
   test('caratteristiche della casa', () {
@@ -94,7 +146,7 @@ void main() {
     String r(int a, String d, double v) => 'YC.$a,B,SR_${a}Y,$d,$v,"Curva, spot"';
     final csv = [
       h,
-      for (final a in durateIrs) ...[r(a, '2026-12-29', 3.0), r(a, '2027-01-08', 2.8)],
+      for (final a in durateBce) ...[r(a, '2026-12-29', 3.0), r(a, '2027-01-08', 2.8)],
     ].join('\r\n');
     final c = leggiCsvBce(csv);
     final i = irsOggi(LetturaIrs.iniziale, c);

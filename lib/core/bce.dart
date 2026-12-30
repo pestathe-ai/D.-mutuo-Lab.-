@@ -12,7 +12,7 @@ import 'radici.dart';
 
 final uriBce = Uri.parse(
     'https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.'
-    'SR_10Y+SR_15Y+SR_20Y+SR_25Y+SR_30Y?lastNObservations=260&format=csvdata');
+    'SR_1Y+SR_2Y+SR_3Y+SR_5Y+SR_10Y+SR_15Y+SR_20Y+SR_25Y+SR_30Y?lastNObservations=260&format=csvdata');
 
 /// Divide una riga CSV rispettando le virgolette.
 List<String> _campi(String riga) {
@@ -53,7 +53,7 @@ CurvaBce leggiCsvBce(String csv) {
     if (anni == null || v == null) continue;
     (serie[c[iData]] ??= {})[anni] = v;
   }
-  serie.removeWhere((_, v) => v.length < durateIrs.length);
+  serie.removeWhere((_, v) => v.length < durateBce.length);
   if (serie.isEmpty) throw const FormatException('Nessun dato BCE');
   return CurvaBce(serie);
 }

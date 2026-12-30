@@ -485,6 +485,9 @@ class PaginaImpostazioni extends StatelessWidget {
       listenable: archivio,
       builder: (context, _) {
         final s = archivio.stato, i = s.imp;
+        final mesi =
+            s.mutuo == null ? 0 : situazione(s.mutuo!, DateTime.now()).mesi;
+        String alMese(double v) => '${euro(v)} al mese';
         void cambia(String k, Object v) =>
             archivio.salva(s.copia(imp: i.con({k: v})));
         Widget interruttore(String k, String t, String d, bool v) => SwitchListTile(
@@ -538,8 +541,13 @@ class PaginaImpostazioni extends StatelessWidget {
             interruttore('irsAutomatico', 'Leggi l\'IRS da solo',
                 'Una volta al giorno da CasaNinja, che lo riprende dal Sole 24 Ore', i.irsAutomatico),
             const Sezione('Calcolo'),
-            _Cursore('Avvisami da un risparmio di', i.risparmioMinimo, 500, 15000, 29,
-                euro, (v) => cambia('risparmioMinimo', v)),
+            const Text('Da quale risparmio netto al mese vale la pena muoversi?'),
+            _Cursore('Per la surroga', i.minimoSurrogaMese, 5, 150, 29, alMese,
+                (v) => cambia('minimoSurrogaMese', v)),
+            _Cursore('Per la rinegoziazione', i.minimoRinegoziaMese, 5, 100, 19, alMese,
+                (v) => cambia('minimoRinegoziaMese', v)),
+            if (mesi > 0)
+              Nota('Sulle $mesi rate che ti restano sono ${euro(i.minimoSurrogaMese * mesi)} in totale per la surroga e ${euro(i.minimoRinegoziaMese * mesi)} per la rinegoziazione.'),
             _Cursore('Costi della surroga a tuo carico', i.costiSurroga, 0, 3000, 30,
                 euro, (v) => cambia('costiSurroga', v)),
             _Cursore('Spread medio', i.spreadBase, 0, 2, 40, perc,

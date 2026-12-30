@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/calcoli.dart';
 import '../core/formati.dart';
 import '../servizi.dart';
+import 'analisi.dart';
 import 'app.dart';
 import 'moduli.dart';
 import 'pezzi.dart';
@@ -32,16 +33,19 @@ class PaginaOggi extends StatelessWidget {
             child: const Text('Controlla i dati')),
       ]);
     }
-    final c = v.esito == Esito.rinegozia ? v.rinegozia : v.surroga;
+    final conRinegozia = v.viaRinegozia;
+    final c = v.scelto;
+    final minimo =
+        conRinegozia ? s.imp.minimoRinegoziaMese : s.imp.minimoSurrogaMese;
     final irs = irsOggi(s.irs, s.bce);
     final (titolo, testo) = switch (v.esito) {
       Esito.surroga => (
           'Chiedi la surroga',
-          'Con un fisso intorno al ${perc(c.tan)} la rata scenderebbe di circa ${euro(c.alMese)} al mese: ${euro(c.netto)} in meno fino alla fine.'
+          'Con un fisso intorno al ${perc(c.tan)} la rata scenderebbe di circa ${euro(c.alMese)} al mese: in tutto risparmieresti ${euro(c.netto)} netti.'
         ),
       Esito.rinegozia => (
           'Prova a rinegoziare',
-          'Se la tua banca arrivasse al ${perc(c.tan)}, risparmieresti circa ${euro(c.alMese)} al mese: ${euro(c.netto)} fino alla fine.'
+          'Se la tua banca arrivasse al ${perc(c.tan)}, risparmieresti circa ${euro(c.alMese)} al mese: in tutto ${euro(c.netto)} netti.'
         ),
       Esito.attendi when c.netto <= 0 => (
           'Tieni il tuo mutuo',
@@ -49,7 +53,7 @@ class PaginaOggi extends StatelessWidget {
         ),
       Esito.attendi => (
           'Aspetta ancora',
-          'Cambiando ora risparmieresti circa ${euro(c.netto)} in tutto, sotto la soglia di ${euro(s.imp.risparmioMinimo)} che hai scelto.'
+          'Cambiando ora risparmieresti circa ${euro(c.netto / v.sit.mesi)} al mese, meno dei ${euro(minimo)} da cui ne vale la pena.'
         ),
     };
     final conviene = v.esito != Esito.attendi;
@@ -91,6 +95,13 @@ class PaginaOggi extends StatelessWidget {
                   : 'Come rinegoziare'),
             ),
           ],
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () =>
+                apri(context, PaginaAnalisi(archivio: archivio, oggi: oggi)),
+            icon: const Icon(Icons.query_stats),
+            label: const Text('Analisi e proiezioni'),
+          ),
           const Sezione('Quando ti avviso'),
           if (conviene)
             const Text('La soglia è già superata. Ti ricordo l\'occasione una volta al mese finché resta valida.')
