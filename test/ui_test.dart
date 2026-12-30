@@ -150,6 +150,36 @@ void main() {
     }
   });
 
+  testWidgets('si passa allo scuro dalle impostazioni', (t) async {
+    await schermo(t, 'x', esempio(4.6), 0, alto: 1100);
+    await t.tap(find.byTooltip('Impostazioni'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Scuro'));
+    await t.pumpAndSettle();
+    expect(Theme.of(t.element(find.text('Aspetto'))).brightness, Brightness.dark);
+    final p = await SharedPreferences.getInstance();
+    expect(Archivio.leggi(p).imp.aspetto, Aspetto.scuro);
+    if (foto) {
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/imp_scuro.png'));
+    }
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    for (final n in ['Oggi', 'Mutuo', 'Casa', 'Tassi']) {
+      await t.tap(find.text(n));
+      await t.pumpAndSettle();
+      if (foto) {
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/scuro_$n.png'));
+      }
+    }
+    await t.tap(find.text('Mutuo'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Modifica'));
+    await t.pumpAndSettle();
+    if (foto) {
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/scuro_modulo.png'));
+    }
+  });
+
   test('salvataggio su disco e dati rotti', () async {
     SharedPreferences.setMockInitialValues({});
     final a = await Archivio.apri();

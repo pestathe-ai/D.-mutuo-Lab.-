@@ -3,6 +3,8 @@ library;
 
 enum TipoTasso { fisso, variabile }
 
+enum Aspetto { automatico, chiaro, scuro }
+
 enum UsoCasa { primaCasa, secondaCasa, affitto }
 
 enum StatoCasa { daRistrutturare, buono, ristrutturato }
@@ -243,6 +245,7 @@ class Impostazioni {
     this.avvisoIrs = true,
     this.avvisoPolizza = true,
     this.offertaTan,
+    this.aspetto = Aspetto.automatico,
   });
 
   final double spreadBase;
@@ -259,6 +262,7 @@ class Impostazioni {
 
   /// Preventivo vero di una banca: se c'è, vale più della stima.
   final double? offertaTan;
+  final Aspetto aspetto;
 
   Map<String, Object?> toJson() => {
         'spreadBase': spreadBase,
@@ -273,6 +277,7 @@ class Impostazioni {
         'avvisoIrs': avvisoIrs,
         'avvisoPolizza': avvisoPolizza,
         'offertaTan': offertaTan,
+        'aspetto': aspetto.name,
       };
 
   factory Impostazioni.fromJson(Map<String, dynamic> j) => Impostazioni(
@@ -288,6 +293,7 @@ class Impostazioni {
         avvisoIrs: j['avvisoIrs'] != false,
         avvisoPolizza: j['avvisoPolizza'] != false,
         offertaTan: j['offertaTan'] == null ? null : _d(j['offertaTan']),
+        aspetto: _e(Aspetto.values, j['aspetto'], Aspetto.automatico),
       );
 
   Impostazioni con(Map<String, Object?> cambi) =>

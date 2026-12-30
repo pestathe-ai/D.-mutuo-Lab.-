@@ -7,6 +7,7 @@ Tiene d'occhio il tuo mutuo e ti avvisa quando conviene rinegoziare o fare la su
 - **Mutuo**: debito, piano di ammortamento, simulazione dei versamenti extra.
 - **Casa**: valore, rapporto fra debito e valore, classe energetica, uso; registro delle spese con esportazione CSV.
 - **Tassi**: IRS per durata, grafico, preventivi ricevuti.
+- **Aspetto**: chiaro, scuro o automatico.
 - **Notifiche**: occasioni, rata, polizza casa, IRS da aggiornare. Controllo una volta al giorno.
 
 ## Come stima il tasso

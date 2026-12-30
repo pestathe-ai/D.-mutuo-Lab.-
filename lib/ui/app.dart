@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/modelli.dart';
 import '../servizi.dart';
 import 'casa.dart';
 import 'moduli.dart';
@@ -57,17 +58,22 @@ class AppMutuo extends StatelessWidget {
   final int scheda;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'D. Mutuo Lab',
-        debugShowCheckedModeBanner: false,
-        theme: tema(Brightness.light),
-        darkTheme: tema(Brightness.dark),
-        locale: const Locale('it'),
-        supportedLocales: const [Locale('it')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: ListenableBuilder(
-          listenable: archivio,
-          builder: (_, _) => archivio.stato.mutuo == null
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: archivio,
+        builder: (_, _) => MaterialApp(
+          title: 'D. Mutuo Lab',
+          debugShowCheckedModeBanner: false,
+          theme: tema(Brightness.light),
+          darkTheme: tema(Brightness.dark),
+          themeMode: switch (archivio.stato.imp.aspetto) {
+            Aspetto.automatico => ThemeMode.system,
+            Aspetto.chiaro => ThemeMode.light,
+            Aspetto.scuro => ThemeMode.dark,
+          },
+          locale: const Locale('it'),
+          supportedLocales: const [Locale('it')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: archivio.stato.mutuo == null
               ? Benvenuto(archivio: archivio)
               : Guscio(archivio: archivio, oggi: oggi, scheda: scheda),
         ),

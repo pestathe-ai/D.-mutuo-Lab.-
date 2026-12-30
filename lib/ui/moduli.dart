@@ -496,7 +496,19 @@ class PaginaImpostazioni extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Impostazioni')),
           body: ListView(padding: margine, children: [
-            const Sezione('Notifiche', prima: true),
+            const Sezione('Aspetto', prima: true),
+            SegmentedButton<Aspetto>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: Aspetto.automatico, label: Text('Automatico')),
+                ButtonSegment(value: Aspetto.chiaro, label: Text('Chiaro')),
+                ButtonSegment(value: Aspetto.scuro, label: Text('Scuro')),
+              ],
+              selected: {i.aspetto},
+              onSelectionChanged: (x) => cambia('aspetto', x.first.name),
+            ),
+            const Nota('Automatico segue l\'impostazione del telefono.'),
+            const Sezione('Notifiche'),
             interruttore('avvisoOccasione', 'Occasioni',
                 'Quando conviene rinegoziare o surrogare', i.avvisoOccasione),
             interruttore('avvisoRata', 'Rata in arrivo',
