@@ -1,9 +1,14 @@
 /// Curva dei rendimenti dell'area euro dal portale dati ufficiale della BCE.
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 import 'modelli.dart';
+import 'radici.dart';
 
 final uriBce = Uri.parse(
     'https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.'
@@ -53,8 +58,12 @@ CurvaBce leggiCsvBce(String csv) {
   return CurvaBce(serie);
 }
 
+http.Client _clientBce() => IOClient(HttpClient(
+    context: SecurityContext(withTrustedRoots: true)
+      ..setTrustedCertificatesBytes(utf8.encode(radiciSectigo))));
+
 Future<CurvaBce> scaricaBce([http.Client? client]) async {
-  final c = client ?? http.Client();
+  final c = client ?? _clientBce();
   try {
     final r = await c.get(uriBce).timeout(const Duration(seconds: 30));
     if (r.statusCode != 200) throw http.ClientException('BCE ${r.statusCode}');
