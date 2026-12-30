@@ -16,7 +16,7 @@ flutter test integration_test -d emulator-5554 --reporter expanded 2>&1 | while 
   esac
 done
 esito=${PIPESTATUS[0]}
-echo "::notice title=notifiche::$(grep -m1 'NOTIFICHE:' emu.log)"
+echo "::notice title=notifiche::$(grep -E 'NOTIFICHE:|BACKGROUND:|PRIMOPIANO:' emu.log | tr '\n' ' ')"
 if [ "$esito" -ne 0 ]; then
   echo "::error title=emulatore::$(grep -n -i -E 'error|exception|Expected|Actual|failed|what went wrong|reason' emu.log | tail -30 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
 fi

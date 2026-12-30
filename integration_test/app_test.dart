@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:d_mutuo_lab/core/bce.dart';
 import 'package:d_mutuo_lab/core/modelli.dart';
 import 'package:d_mutuo_lab/servizi.dart';
 import 'package:d_mutuo_lab/ui/app.dart';
@@ -46,9 +47,16 @@ void main() {
     await Workmanager().cancelAll();
     debugPrint('NOTIFICHE: ${attive.map((x) => '${x.id} ${x.title}: ${x.body}')}');
     expect(attive.map((x) => x.id), containsAll([1, 2]));
-    await p.reload();
-    expect(Archivio.leggi(p).bce.vuota, isFalse, reason: 'dati BCE scaricati in background');
     debugPrint('SHOT:notifiche');
     await t.pump(const Duration(seconds: 5));
+    await p.reload();
+    debugPrint('BACKGROUND: ${p.getString(kErroreBce)}');
+    try {
+      final c = await scaricaBce();
+      debugPrint('PRIMOPIANO: ok ${c.date.length}');
+    } catch (e) {
+      debugPrint('PRIMOPIANO: $e');
+    }
+    expect(Archivio.leggi(p).bce.vuota, isFalse, reason: 'dati BCE scaricati in background');
   });
 }

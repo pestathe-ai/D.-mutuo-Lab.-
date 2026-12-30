@@ -14,6 +14,7 @@ import 'core/bce.dart';
 import 'core/modelli.dart';
 
 const _kStato = 'stato', _kMandati = 'avvisi_mandati';
+const kErroreBce = 'errore_bce';
 const compito = 'controllo-giornaliero';
 
 class Archivio extends ChangeNotifier {
@@ -117,8 +118,10 @@ Future<void> controlla() async {
     await p.reload();
     s = Archivio.leggi(p).copia(bce: c, bceAggiornata: DateTime.now());
     await p.setString(_kStato, jsonEncode(s.toJson()));
-  } catch (_) {
-    // Senza rete si usano gli ultimi tassi salvati.
+    await p.remove(kErroreBce);
+  } catch (e) {
+    // Senza rete si usano gli ultimi tassi salvati; il motivo resta annotato.
+    await p.setString(kErroreBce, '${DateTime.now().toIso8601String()} $e');
   }
   final mandati = p.getStringList(_kMandati) ?? [];
   final nuovi = avvisiDaMandare(s, DateTime.now(), mandati.toSet());
